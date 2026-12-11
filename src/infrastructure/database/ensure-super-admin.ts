@@ -17,7 +17,7 @@ export async function ensureSuperAdmin(prisma: PrismaClient): Promise<User> {
   const passwordHash = await bcrypt.hash(env.SUPER_ADMIN_PASSWORD, 12);
 
   const result = await prisma.$transaction(async (transaction) => {
-    await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('avs-super-admin-bootstrap'))`;
+    await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('avs-super-admin-bootstrap'))::text`;
 
     const existing = await transaction.user.findFirst({
       where: { role: Role.SUPER_ADMIN },
