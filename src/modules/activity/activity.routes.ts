@@ -6,7 +6,7 @@ import { authenticate, requireSuperAdmin } from '@/shared/middlewares/auth.middl
 import { publicApiRateLimiter } from '@/shared/middlewares/security.middleware';
 import { db } from '@/infra/database/database';
 
-const router = Router();
+const router: Router = Router();
 
 // Dependency Injection
 const repository = new PrismaActivityRepository(db);

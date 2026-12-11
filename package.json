@@ -14,6 +14,8 @@
     "test:watch": "jest --watch",
     "migrate": "prisma migrate dev",
     "migrate:deploy": "prisma migrate deploy",
+    "seed:super-admin": "node dist/scripts/seed-super-admin.js",
+    "deploy:prepare": "npm run migrate:deploy && npm run seed:super-admin",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",

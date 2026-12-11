@@ -191,20 +191,22 @@ npm run db:studio
 
 ### Production
 ```bash
-# Déployer les migrations déjà créées et versionnées (ne pas utiliser db:push en production)
-npm run migrate:deploy
-
 # Build pour la production
 npm run build
+
+# Préparer la base avant de démarrer la nouvelle version :
+# applique les migrations, puis crée le super-admin s'il n'existe pas.
+npm run deploy:prepare
 
 # Lancer la version built
 npm start
 ```
 
 Pour un déploiement Docker avec `compose.yaml`, `docker compose up -d --build` lance le
-service `migrate` une seule fois après le démarrage de PostgreSQL, puis démarre l'API
-uniquement si les migrations réussissent. Sur un hébergeur géré, configure
-`npm run migrate:deploy` comme commande de pré-déploiement, puis `npm start` comme
+service `deploy-prepare` une seule fois après le démarrage de PostgreSQL. Il applique
+les migrations puis initialise le super-admin; l'API ne démarre que si ces deux étapes
+réussissent. Sur un hébergeur géré, exécute `npm run build`, puis configure
+`npm run deploy:prepare` comme commande de pré-déploiement et `npm start` comme
 commande de démarrage.
 
 En production, configure également `ALLOWED_ORIGINS` avec l'origine exacte du frontend
