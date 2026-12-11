@@ -11,7 +11,7 @@ import {
 import { publicApiRateLimiter, authRateLimiter } from '@/shared/middlewares/security.middleware';
 import { db } from '@/infra/database/database';
 
-const router = Router();
+const router: Router = Router();
 
 // Composition root (Dependency Injection manuelle)
 const repository = new PrismaCultureRepository(db);

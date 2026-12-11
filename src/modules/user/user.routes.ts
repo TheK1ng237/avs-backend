@@ -6,7 +6,7 @@ import { PrismaUserRepository } from '@/modules/user/infrastructure/PrismaUserRe
 import { authenticate, requireAdmin, requireSuperAdmin } from '@/shared/middlewares/auth.middleware';
 import { db } from '@/infra/database/database';
 
-const router = Router();
+const router: Router = Router();
 
 // Dependency Injection
 const repository = new PrismaUserRepository(db);

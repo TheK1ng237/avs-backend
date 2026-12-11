@@ -11,14 +11,23 @@ async function bootstrap(): Promise<void> {
   }
 
   const { logger } = await import('@/shared/utils/logger');
+  let disconnectDatabase: (() => Promise<void>) | undefined;
 
   try {
-    const [{ default: app }, { connectDatabase, disconnectDatabase }] = await Promise.all([
+    const [
+      { default: app },
+      database,
+      { ensureSuperAdmin },
+    ] = await Promise.all([
       import('./app'),
       import('@/infra/database/database'),
+      import('@/infra/database/ensure-super-admin'),
     ]);
+    const closeDatabase = database.disconnectDatabase;
+    disconnectDatabase = closeDatabase;
 
-    await connectDatabase();
+    await database.connectDatabase();
+    await ensureSuperAdmin(database.db);
 
     const server = app.listen(env.PORT, () => {
       logger.info(`🚀 AVS Backend démarré — http://localhost:${env.PORT}`);
@@ -31,7 +40,7 @@ async function bootstrap(): Promise<void> {
     const shutdown = async (signal: string): Promise<void> => {
       logger.warn(`Signal ${signal} reçu — arrêt gracieux…`);
       server.close(async () => {
-        await disconnectDatabase();
+        await closeDatabase();
         logger.info('Serveur arrêté proprement');
         process.exit(0);
       });
@@ -45,6 +54,13 @@ async function bootstrap(): Promise<void> {
 
   } catch (err) {
     logger.error('Échec du démarrage', err);
+    if (disconnectDatabase) {
+      try {
+        await disconnectDatabase();
+      } catch (disconnectError) {
+        logger.error('Échec de la déconnexion après le démarrage interrompu', disconnectError);
+      }
+    }
     process.exitCode = 1;
   }
 }

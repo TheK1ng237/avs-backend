@@ -1,56 +1,12 @@
 import { PrismaClient, PatternType, Status } from '@prisma/client';
-import bcrypt from 'bcryptjs';
+import { ensureSuperAdmin } from '../src/infrastructure/database/ensure-super-admin';
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log('🌱 Seeding AVS Backend…');
 
-  // Vérifier si un SUPER_ADMIN existe déjà
-  const existingSuperAdmin = await prisma.user.findFirst({
-    where: { role: 'SUPER_ADMIN' as any },
-  });
-
-  let superAdmin;
-  if (existingSuperAdmin) {
-    console.log('✅ SUPER_ADMIN existe déjà, pas de création nécessaire.');
-    superAdmin = existingSuperAdmin;
-  } else {
-    // Créer un SUPER_ADMIN par défaut
-    superAdmin = await prisma.user.upsert({
-      where: { email: 'superadmin@avs.dev' },
-      update: {},
-      create: {
-        email: 'superadmin@avs.dev',
-        name: 'Super Admin AVS',
-        passwordHash: '$2b$10$uSMpCKxkJ4ONwaWyyy25y.nWluZmlpOyihRHyetjjMvLLHi9qwZTS', // Mot de passe: SuperAdmin123!
-        role: 'SUPER_ADMIN' as any,
-        verified: true,
-      },
-    });
-    console.log('✅ SUPER_ADMIN créé: superadmin@avs.dev (mot de passe: SuperAdmin123!)');
-  }
-
-  // Créer/mettre à jour un admin normal pour les tests
-  console.log('👤 Création / vérification de l\'utilisateur admin...');
-  const hashedPassword = await bcrypt.hash('Mydad45#', 10);
-
-  const admin = await prisma.user.upsert({
-    where: { email: 'admin@avs.dev' },
-    update: {},
-    create: {
-      email: 'admin@avs.dev',
-      name: 'Admin AVS',
-      passwordHash: hashedPassword,
-      role: 'ADMIN',
-      verified: true,
-      bio: 'Utilisateur seed principal',
-      location: 'Cameroon',
-      specialty: 'Textile culture',
-    },
-  });
-
-  console.log('✅ User prêt :', admin.id);
+  const superAdmin = await ensureSuperAdmin(prisma);
 
   // Patterns à créer
   const patterns = [
@@ -263,7 +219,7 @@ async function main() {
           ...patternData,
           creator: {
             connect: {
-              id: admin.id,
+              id: superAdmin.id,
             },
           },
         },

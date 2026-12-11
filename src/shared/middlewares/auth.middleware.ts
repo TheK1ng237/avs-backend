@@ -1,4 +1,4 @@
-import type { RequestHandler, Request } from 'express';
+import type { RequestHandler } from 'express';
 import jwt from 'jsonwebtoken';
 import { getEnvironment } from '@/config/env';
 import { UnauthorizedError, ForbiddenError } from '../errors/AppError';
@@ -14,9 +14,12 @@ export interface JwtPayload {
   exp:    number;
 }
 
-// Étend le type Request Express
-declare module 'express-serve-static-core' {
-  interface Request { user?: JwtPayload; }
+declare global {
+  namespace Express {
+    interface Request {
+      user?: JwtPayload;
+    }
+  }
 }
 
 /**
@@ -88,6 +91,6 @@ export const requireRole = (...roles: (JwtPayload['role'] | string)[]): RequestH
     next();
   };
 
-export const requireCurator = requireRole('curator', 'admin', 'super_admin');
-export const requireAdmin = requireRole('admin', 'super_admin');
-export const requireSuperAdmin = requireRole('super_admin');
+export const requireCurator: RequestHandler = requireRole('curator', 'admin', 'super_admin');
+export const requireAdmin: RequestHandler = requireRole('admin', 'super_admin');
+export const requireSuperAdmin: RequestHandler = requireRole('super_admin');

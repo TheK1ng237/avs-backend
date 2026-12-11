@@ -5,7 +5,7 @@ import { PrismaUserRepository } from '@/modules/user/infrastructure/PrismaUserRe
 import { db } from '@/infra/database/database';
 import { authRateLimiter } from '@/shared/middlewares/security.middleware';
 
-const router = Router();
+const router: Router = Router();
 
 // Dependency Injection
 const repository = new PrismaUserRepository(db);

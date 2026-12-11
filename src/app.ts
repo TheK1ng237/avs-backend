@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { type Express } from 'express';
 import compression from 'compression';
 import morgan from 'morgan';
 import swaggerUi from 'swagger-ui-express';
@@ -29,7 +29,7 @@ import paletteRoutes from '@/modules/palette/palette.routes';
 import commentRoutes from '@/modules/comment/comment.routes';
 import activityRoutes from '@/modules/activity/activity.routes';
 
-const app = express();
+const app: Express = express();
 const API_VERSION = getEnvironment().API_VERSION;
 
 // ── Middlewares globaux ───────────────────────────────────────────────────────

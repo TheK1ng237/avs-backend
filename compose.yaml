@@ -20,15 +20,26 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  migrate:
+  deploy-prepare:
     build:
       context: .
       dockerfile: Dockerfile
       target: builder
-    command: ["npm", "run", "migrate:deploy"]
+    command: ["npm", "run", "deploy:prepare"]
     restart: "no"
     environment:
+      - NODE_ENV=production
       - DATABASE_URL=postgresql://${PROD_DB_USER}:${PROD_DB_PASSWORD}@api-db:5432/${PROD_DB_NAME}?schema=public
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET is required}
+      - SUPER_ADMIN_EMAIL=${SUPER_ADMIN_EMAIL:?SUPER_ADMIN_EMAIL is required}
+      - SUPER_ADMIN_PASSWORD=${SUPER_ADMIN_PASSWORD:?SUPER_ADMIN_PASSWORD is required}
+      - SUPER_ADMIN_NAME=${SUPER_ADMIN_NAME:-Super Admin AVS}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://buni.ideploy.site}
+      - STORAGE_PROVIDER=s3
+      - AWS_REGION=${AWS_REGION:?AWS_REGION is required}
+      - AWS_BUCKET=${AWS_BUCKET:?AWS_BUCKET is required}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:?AWS_ACCESS_KEY_ID is required}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:?AWS_SECRET_ACCESS_KEY is required}
     depends_on:
       api-db:
         condition: service_healthy
@@ -47,10 +58,15 @@ services:
       - PORT=4000
       - DATABASE_URL=postgresql://${PROD_DB_USER}:${PROD_DB_PASSWORD}@api-db:5432/${PROD_DB_NAME}?schema=public
       - JWT_SECRET=${JWT_SECRET:?JWT_SECRET is required}
-      - STORAGE_PROVIDER=supabase
-      - SUPABASE_URL=${SUPABASE_URL:?SUPABASE_URL is required}
-      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:?SUPABASE_SERVICE_ROLE_KEY is required}
-      - STORAGE_BUCKET=${STORAGE_BUCKET:-patterns}
+      - SUPER_ADMIN_EMAIL=${SUPER_ADMIN_EMAIL:?SUPER_ADMIN_EMAIL is required}
+      - SUPER_ADMIN_PASSWORD=${SUPER_ADMIN_PASSWORD:?SUPER_ADMIN_PASSWORD is required}
+      - SUPER_ADMIN_NAME=${SUPER_ADMIN_NAME:-Super Admin AVS}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://buni.ideploy.site}
+      - STORAGE_PROVIDER=s3
+      - AWS_REGION=${AWS_REGION:?AWS_REGION is required}
+      - AWS_BUCKET=${AWS_BUCKET:?AWS_BUCKET is required}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:?AWS_ACCESS_KEY_ID is required}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:?AWS_SECRET_ACCESS_KEY is required}
     deploy:
       resources:
         limits:
@@ -64,7 +80,7 @@ services:
     depends_on:
       api-db:
         condition: service_healthy
-      migrate:
+      deploy-prepare:
         condition: service_completed_successfully
 
 volumes:

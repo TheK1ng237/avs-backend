@@ -191,21 +191,32 @@ npm run db:studio
 
 ### Production
 ```bash
-# Déployer les migrations déjà créées et versionnées (ne pas utiliser db:push en production)
-npm run migrate:deploy
-
 # Build pour la production
 npm run build
+
+# Préparer la base avant de démarrer la nouvelle version :
+# applique les migrations, puis crée le super-admin s'il n'existe pas.
+npm run deploy:prepare
 
 # Lancer la version built
 npm start
 ```
 
 Pour un déploiement Docker avec `compose.yaml`, `docker compose up -d --build` lance le
-service `migrate` une seule fois après le démarrage de PostgreSQL, puis démarre l'API
-uniquement si les migrations réussissent. Sur un hébergeur géré, configure
-`npm run migrate:deploy` comme commande de pré-déploiement, puis `npm start` comme
+service `deploy-prepare` une seule fois après le démarrage de PostgreSQL. Il applique
+les migrations puis initialise le super-admin; l'API ne démarre que si ces deux étapes
+réussissent. Sur un hébergeur géré, exécute `npm run build`, puis configure
+`npm run deploy:prepare` comme commande de pré-déploiement et `npm start` comme
 commande de démarrage.
+
+En production, configure également `ALLOWED_ORIGINS` avec l'origine exacte du frontend
+(par exemple `https://buni.ideploy.site`, sans chemin ni slash final). Pour le stockage
+S3, `compose.yaml` attend `STORAGE_PROVIDER=s3`, `AWS_REGION`, `AWS_BUCKET`,
+`AWS_ACCESS_KEY_ID` et `AWS_SECRET_ACCESS_KEY`. Le démarrage requiert aussi
+`SUPER_ADMIN_EMAIL` et un `SUPER_ADMIN_PASSWORD` d'au moins 12 caractères. Au premier
+démarrage, l'API crée ce compte uniquement si aucun super-admin n'existe; elle ne
+réinitialise pas le mot de passe d'un compte existant. Le code renvoie des URL S3 publiques :
+le bucket doit donc autoriser la lecture publique des objets, ou être servi par un CDN.
 
 Les migrations doivent être créées et versionnées dans `prisma/migrations` avant le
 déploiement. Si la base de production contient déjà des tables créées avec `db:push`,
