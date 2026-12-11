@@ -2,7 +2,9 @@ import helmet from 'helmet';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import type { RequestHandler } from 'express';
-import 'dotenv/config'
+import { getEnvironment } from '@/config/env';
+
+const env = getEnvironment();
 
 // ── Helmet — Headers HTTP de sécurité ─────────────────────────────────────────
 export const helmetMiddleware = helmet({
@@ -27,13 +29,13 @@ export const helmetMiddleware = helmet({
 });
 
 // ── CORS — Origines autorisées ────────────────────────────────────────────────
-const ALLOWED = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:3000').split(',').map(o => o.trim());
+const ALLOWED = env.ALLOWED_ORIGINS;
 
 export const corsMiddleware = cors({
   origin: (origin, callback) => {
     // En développement, autoriser les requêtes sans origine (Postman, curl, etc.)
     if (!origin) {
-      if (process.env.NODE_ENV !== 'production') {
+      if (env.NODE_ENV !== 'production') {
         return callback(null, true);
       }
       return callback(new Error('CORS: Origine requise en production'));
@@ -58,7 +60,7 @@ export const globalRateLimiter = rateLimit({
   standardHeaders:   true,
   legacyHeaders:     false,
   message:           { success: false, message: 'Trop de requêtes. Réessayez dans 15 minutes.' },
-  skip: (req) => process.env.NODE_ENV === 'test',
+  skip: () => env.NODE_ENV === 'test',
 });
 
 // ── Rate Limiter — Auth (plus strict) ────────────────────────────────────────

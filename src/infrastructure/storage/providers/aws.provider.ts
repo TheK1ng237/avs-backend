@@ -1,18 +1,28 @@
 import { S3 } from '@aws-sdk/client-s3';
 import { IStorageProvider } from '../storage.interface';
 import { v4 as uuid } from 'uuid';
-import 'dotenv/config'
+import { getEnvironment } from '@/config/env';
 
 export class AwsProvider implements IStorageProvider {
-  private s3 = new S3({
-    region: process.env.AWS_REGION!,
-    credentials: {
-      accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-    },
-  });
+  private readonly s3: S3;
+  private readonly bucket: string;
+  private readonly env = getEnvironment();
 
-  private bucket = process.env.AWS_BUCKET!;
+  constructor() {
+    const { AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_BUCKET } = this.env;
+    if (!AWS_REGION || !AWS_ACCESS_KEY_ID || !AWS_SECRET_ACCESS_KEY || !AWS_BUCKET) {
+      throw new Error('AWS Storage requires AWS_REGION, AWS_BUCKET, AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY.');
+    }
+
+    this.s3 = new S3({
+      region: AWS_REGION,
+      credentials: {
+        accessKeyId: AWS_ACCESS_KEY_ID,
+        secretAccessKey: AWS_SECRET_ACCESS_KEY,
+      },
+    });
+    this.bucket = AWS_BUCKET;
+  }
 
   async upload(file: Express.Multer.File) {
     const key = `${uuid()}-${file.originalname}`;
@@ -24,7 +34,7 @@ export class AwsProvider implements IStorageProvider {
       ContentType: file.mimetype,
     });
 
-    const url = `https://${this.bucket}.s3.${process.env.AWS_REGION}.amazonaws.com/${key}`;
+    const url = `https://${this.bucket}.s3.${this.env.AWS_REGION}.amazonaws.com/${key}`;
 
     return {
       url,

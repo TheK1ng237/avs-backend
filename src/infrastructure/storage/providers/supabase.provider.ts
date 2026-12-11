@@ -2,8 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { IStorageProvider } from '../storage.interface';
 import { v4 as uuid } from 'uuid';
 import path from 'path';
+import { getEnvironment } from '@/config/env';
 import { logger } from '@/shared/utils/logger';
-import 'dotenv/config';
 
 function sanitizeFileName(originalName: string): string {
   const extension = path
@@ -26,9 +26,10 @@ export class SupabaseProvider implements IStorageProvider {
   private client: ReturnType<typeof createClient>;
 
   constructor() {
-    const url = process.env.SUPABASE_URL?.trim();
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-    const bucket = process.env.STORAGE_BUCKET;
+    const env = getEnvironment();
+    const url = env.SUPABASE_URL;
+    const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY;
+    const bucket = env.STORAGE_BUCKET;
 
     if (!url || !serviceRoleKey) {
       throw new Error('Supabase Storage requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');

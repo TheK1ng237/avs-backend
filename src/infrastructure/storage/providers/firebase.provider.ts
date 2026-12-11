@@ -2,11 +2,13 @@ import { initializeApp, cert, getApps } from 'firebase-admin/app';
 import { getStorage } from 'firebase-admin/storage';
 import { IStorageProvider } from '../storage.interface';
 import { v4 as uuid } from 'uuid';
+import { getEnvironment } from '@/config/env';
 
 let firebaseInitialized = false;
 
-const serviceAccountEnv = process.env.FIREBASE_SERVICE_ACCOUNT;
-const firebaseBucketEnv = process.env.FIREBASE_BUCKET;
+const env = getEnvironment();
+const serviceAccountEnv = env.FIREBASE_SERVICE_ACCOUNT;
+const firebaseBucketEnv = env.FIREBASE_BUCKET;
 
 if (serviceAccountEnv && firebaseBucketEnv) {
   try {

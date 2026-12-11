@@ -21,6 +21,7 @@
     "emitDecoratorMetadata": true,
     "paths": {
       "@/modules/*":["./src/modules/*"],
+      "@/config/*": ["./src/config/*"],
       "@/shared/*": ["./src/shared/*"],
       "@/infra/*":  ["./src/infrastructure/*"]
     }

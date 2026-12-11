@@ -13,6 +13,7 @@
     "test": "jest --coverage",
     "test:watch": "jest --watch",
     "migrate": "prisma migrate dev",
+    "migrate:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "ts-node prisma/seed-patterns.ts",

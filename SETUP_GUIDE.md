@@ -191,12 +191,26 @@ npm run db:studio
 
 ### Production
 ```bash
+# Déployer les migrations déjà créées et versionnées (ne pas utiliser db:push en production)
+npm run migrate:deploy
+
 # Build pour la production
 npm run build
 
 # Lancer la version built
 npm start
 ```
+
+Pour un déploiement Docker avec `compose.yaml`, `docker compose up -d --build` lance le
+service `migrate` une seule fois après le démarrage de PostgreSQL, puis démarre l'API
+uniquement si les migrations réussissent. Sur un hébergeur géré, configure
+`npm run migrate:deploy` comme commande de pré-déploiement, puis `npm start` comme
+commande de démarrage.
+
+Les migrations doivent être créées et versionnées dans `prisma/migrations` avant le
+déploiement. Si la base de production contient déjà des tables créées avec `db:push`,
+ne génère pas une migration initiale puis ne l'applique pas telle quelle : il faut
+d'abord établir une baseline correspondant exactement au schéma existant.
 
 ### Docker
 ```bash

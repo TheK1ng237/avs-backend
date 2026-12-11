@@ -1,18 +1,30 @@
-import app from './app';
-import { connectDatabase, disconnectDatabase } from '@/infra/database/database';
-import { logger } from '@/shared/utils/logger';
-
-const PORT = parseInt(process.env.PORT ?? '4000', 10);
+import { loadEnvironment, type Environment } from './config/env';
 
 async function bootstrap(): Promise<void> {
+  let env: Environment;
   try {
+    env = loadEnvironment();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : 'Configuration invalide.');
+    process.exitCode = 1;
+    return;
+  }
+
+  const { logger } = await import('@/shared/utils/logger');
+
+  try {
+    const [{ default: app }, { connectDatabase, disconnectDatabase }] = await Promise.all([
+      import('./app'),
+      import('@/infra/database/database'),
+    ]);
+
     await connectDatabase();
 
-    const server = app.listen(PORT, () => {
-      logger.info(`🚀 AVS Backend démarré — http://localhost:${PORT}`);
-      logger.info(`📚 Swagger UI : http://localhost:${PORT}/api-docs`);
-      logger.info(`📋 Health     : http://localhost:${PORT}/api/v1/health`);
-      logger.info(`🌍 Environnement : ${process.env.NODE_ENV ?? 'development'}`);
+    const server = app.listen(env.PORT, () => {
+      logger.info(`🚀 AVS Backend démarré — http://localhost:${env.PORT}`);
+      logger.info(`📚 Swagger UI : http://localhost:${env.PORT}/api-docs`);
+      logger.info(`📋 Health     : http://localhost:${env.PORT}/api/${env.API_VERSION}/health`);
+      logger.info(`🌍 Environnement : ${env.NODE_ENV}`);
     });
 
     // Graceful shutdown
@@ -33,7 +45,7 @@ async function bootstrap(): Promise<void> {
 
   } catch (err) {
     logger.error('Échec du démarrage', err);
-    process.exit(1);
+    process.exitCode = 1;
   }
 }
 

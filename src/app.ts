@@ -1,8 +1,8 @@
-import 'dotenv/config';
 import express from 'express';
 import compression from 'compression';
 import morgan from 'morgan';
 import swaggerUi from 'swagger-ui-express';
+import { getEnvironment } from '@/config/env';
 
 import {
   helmetMiddleware,
@@ -30,7 +30,7 @@ import commentRoutes from '@/modules/comment/comment.routes';
 import activityRoutes from '@/modules/activity/activity.routes';
 
 const app = express();
-const API_VERSION = process.env.API_VERSION ?? 'v1';
+const API_VERSION = getEnvironment().API_VERSION;
 
 // ── Middlewares globaux ───────────────────────────────────────────────────────
 app.set('trust proxy', 1);
