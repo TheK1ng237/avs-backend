@@ -503,9 +503,6 @@ COPY public.activities (id, "userId", action, "targetId", "targetType", metadata
 --
 
 COPY public.artisan_quotes (id, text, author, role, country, "patternId") FROM stdin;
-cmpnq355j0007etbjybi53j5u	Chaque fil que je tisse raconte l'histoire de mes ancêtres. Le Kente n'est pas qu'un tissu, c'est une conversation avec le passé.	Kofi Mensah	Maître tisserand	Ghana	cmpnq355h0000etbjr5ovldjc
-cmpnq357y000eetbj4vpfcj56	La boue que j'utilise vient de la même rivière que celle de ma grand-mère. C'est notre lien invisible avec la terre.	Aminata Coulibaly	Artisane Bogolan	Mali	cmpnq357y0008etbjt0xaym1v
-cmpnq35a6000letbjha7alquk	Chaque symbole que je tamponne est une prière silencieuse. L'Adinkra parle quand les mots ne suffisent plus.	Kwame Asante	Maître imprimeur Adinkra	Ghana	cmpnq35a5000fetbjsfe2whp2
 \.
 
 
@@ -538,9 +535,9 @@ COPY public.comments (id, content, rating, type, "patternId", "artisanId", "user
 --
 
 COPY public.origins (id, people, region, country, flag, coords, "patternId") FROM stdin;
-cmpnq355i0001etbjxze0goa5	Ashanti	Afrique de l'Ouest	Ghana	🇬🇭	{7.9465,-1.0232}	cmpnq355h0000etbjr5ovldjc
+cmpnq355i0001etbjxze0goa5	Asante-Akan	Afrique de l'Ouest	Ghana	🇬🇭	{7.9465,-1.0232}	cmpnq355h0000etbjr5ovldjc
 cmpnq357y0009etbjbeg651gw	Bamana	Afrique de l'Ouest	Mali	🇲🇱	{17.5707,-3.9962}	cmpnq357y0008etbjt0xaym1v
-cmpnq35a5000getbjadwn6ojw	Akan	Afrique de l'Ouest	Ghana	🇬🇭	{7.9465,-1.0232}	cmpnq35a5000fetbjsfe2whp2
+cmpnq35a5000getbjadwn6ojw	Attribution à documenter	À vérifier	À vérifier		{}	cmpnq35a5000fetbjsfe2whp2
 \.
 
 
@@ -557,16 +554,16 @@ COPY public.palettes (id, name, origin, description, "patternCSS", "isPublished"
 --
 
 COPY public.pattern_colors (id, hex, name, meaning, "patternId") FROM stdin;
-cmpnq355i0002etbjufc7gslf	#FFD700	Or	Royauté, richesse et fertilité	cmpnq355h0000etbjr5ovldjc
-cmpnq355i0003etbj7cz0y8cs	#228B22	Vert forêt	Croissance, renouveau et prospérité	cmpnq355h0000etbjr5ovldjc
-cmpnq355i0004etbjjjg5lcm7	#DC143C	Cramoisi	Sacrifice politique et passion spirituelle	cmpnq355h0000etbjr5ovldjc
-cmpnq355i0005etbjo2hsw8ht	#000000	Noir	Maturité spirituelle et énergie ancestrale	cmpnq355h0000etbjr5ovldjc
-cmpnq357y000aetbjdoa8pve8	#8B4513	Brun terre	La terre nourricière et les ancêtres	cmpnq357y0008etbjt0xaym1v
-cmpnq357y000betbjsvz4x2qj	#F5DEB3	Beige coton	Pureté et origine naturelle du tissu	cmpnq357y0008etbjt0xaym1v
-cmpnq357y000cetbjfg5vjob4	#000000	Noir boue	Protection spirituelle et force	cmpnq357y0008etbjt0xaym1v
-cmpnq35a5000hetbj02i9ool1	#000000	Noir	Deuil, maturité spirituelle	cmpnq35a5000fetbjsfe2whp2
-cmpnq35a5000ietbjfak0nrwb	#8B0000	Rouge sombre	Mort, sacrifice et sang ancestral	cmpnq35a5000fetbjsfe2whp2
-cmpnq35a5000jetbjp9dpi538	#FFFFFF	Blanc	Purification et joie spirituelle	cmpnq35a5000fetbjsfe2whp2
+cmpnq355i0002etbjufc7gslf	#FFD700	Or	Couleur de la palette graphique AVS; aucun sens traditionnel attribué.	cmpnq355h0000etbjr5ovldjc
+cmpnq355i0003etbj7cz0y8cs	#228B22	Vert forêt	Couleur de la palette graphique AVS; aucun sens traditionnel attribué.	cmpnq355h0000etbjr5ovldjc
+cmpnq355i0004etbjjjg5lcm7	#DC143C	Cramoisi	Couleur de la palette graphique AVS; aucun sens traditionnel attribué.	cmpnq355h0000etbjr5ovldjc
+cmpnq355i0005etbjo2hsw8ht	#000000	Noir	Couleur de la palette graphique AVS; aucun sens traditionnel attribué.	cmpnq355h0000etbjr5ovldjc
+cmpnq357y000aetbjdoa8pve8	#8B4513	Brun terre	Couleur de la palette graphique AVS; aucun sens traditionnel attribué.	cmpnq357y0008etbjt0xaym1v
+cmpnq357y000betbjsvz4x2qj	#F5DEB3	Beige coton	Couleur de la palette graphique AVS; aucun sens traditionnel attribué.	cmpnq357y0008etbjt0xaym1v
+cmpnq357y000cetbjfg5vjob4	#000000	Noir boue	Couleur de la palette graphique AVS; aucun sens traditionnel attribué.	cmpnq357y0008etbjt0xaym1v
+cmpnq35a5000hetbj02i9ool1	#000000	Noir	Couleur de la palette graphique AVS; aucun sens traditionnel attribué.	cmpnq35a5000fetbjsfe2whp2
+cmpnq35a5000ietbjfak0nrwb	#8B0000	Rouge sombre	Couleur de la palette graphique AVS; aucun sens traditionnel attribué.	cmpnq35a5000fetbjsfe2whp2
+cmpnq35a5000jetbjp9dpi538	#FFFFFF	Blanc	Couleur de la palette graphique AVS; aucun sens traditionnel attribué.	cmpnq35a5000fetbjsfe2whp2
 \.
 
 
@@ -575,9 +572,9 @@ cmpnq35a5000jetbjp9dpi538	#FFFFFF	Blanc	Purification et joie spirituelle	cmpnq35
 --
 
 COPY public.patterns (id, slug, "createdAt", "updatedAt", ceremonial, "cssClass", downloads, era, history, license, "nameLocal", sources, summary, symbolism, technique, type, views, "imgUrl", "isFeatured", name, status, "createdById") FROM stdin;
-cmpnq357y0008etbjt0xaym1v	bogolan-mali	2026-05-27 07:08:27.31	2026-05-28 17:46:31.825	Traditionnellement porté par les femmes après l'excision, puis par les chasseurs pour se protéger des esprits.	pattern-bogolan	0	12ème siècle	Originaire du Mali, le Bogolan (littéralement "fait de boue" en Bambara) est une technique ancestrale transmise de génération en génération.	CC BY 4.0	Bògòlanfini	{https://en.wikipedia.org/wiki/Bogolanfini,https://africanstudies.org/bogolan}	Le Bogolan est un tissu teint à la boue fabriqué par les peuples Bamana du Mali, avec des motifs géométriques symboliques.	Les motifs géométriques encodent des messages et des histoires. Chaque symbole est lié à des événements historiques ou des proverbes.	Le tissu de coton est d'abord trempé dans une infusion de feuilles, puis des motifs sont peints avec de la boue fermentée riche en fer.	BOGOLAN	4	https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Bogolan.jpg/320px-Bogolan.jpg	f	Bogolan du Mali	DRAFT	yannick
-cmpnq355h0000etbjr5ovldjc	kente-ashanti	2026-05-27 07:08:27.222	2026-06-13 12:22:17.403	Porté lors des cérémonies importantes : mariages, funérailles royales, fêtes nationales.	pattern-kente	0	17ème siècle	Originaire du royaume Ashanti au Ghana, le Kente fut d'abord réservé à la royauté. Sa création remonte au 17ème siècle selon la tradition orale.	CC BY 4.0	Kente	{https://en.wikipedia.org/wiki/Kente_cloth,https://www.metmuseum.org/art/collection/search/317870}	Le Kente est un tissu traditionnel du peuple Ashanti du Ghana, reconnaissable à ses bandes colorées entrelacées.	Chaque couleur et motif a une signification précise : l'or représente la richesse, le vert la croissance, le rouge le sacrifice.	Tissage à la main sur métier à bandes étroites. Chaque bande est tissée séparément puis assemblée.	KENTE	10	https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Kente-brand.png/320px-Kente-brand.png	t	Kente Ashanti	DRAFT	yannick
-cmpnq35a5000fetbjsfe2whp2	adinkra-akan	2026-05-27 07:08:27.389	2026-05-28 17:41:54.651	Not specified	avs-pattern-adinkra-default	0	19ème siècle	History not provided	cc-by	Unknown	{}	Summary not provided	Plus de 100 symboles existent, chacun portant une signification philosophique, morale ou spirituelle profonde.	Technique not provided	ADINKRA	27	https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Adinkra_symbols.jpg/320px-Adinkra_symbols.jpg	t	Adinkra Akan	DRAFT	yannick
+cmpnq357y0008etbjt0xaym1v	bogolan-mali	2026-05-27 07:08:27.31	2026-05-28 17:46:31.825	La notice du Met décrit un wrapper particulier porté lors de périodes de transition, notamment avant le mariage ou après un accouchement; cet usage est rattaché à l’objet catalogué.	pattern-bogolan	0	Première moitié du XXe siècle (objet du Met no 312395)	La date de la première moitié du XXe siècle concerne l’objet du Met no 312395 et ne date pas l’origine générale de la tradition.	CC BY 4.0	Bògòlanfini	{https://www.metmuseum.org/art/collection/search/312395}	Le Met documente un bògòlanfini bamana du Mali, daté de la première moitié du XXe siècle. La notice décrit un tissu de coton tissé en bandes et décoré par réserve avec des extraits végétaux et de la boue.	La notice du Met indique que des motifs précis peuvent représenter des objets du quotidien et, combinés, exprimer un proverbe, un chant, un message ou un événement historique. Le sens dépend du contexte.	La notice du Met décrit des bandes de coton tissées puis assemblées, décorées par des femmes avec un procédé de réserve utilisant des extraits végétaux et de la boue.	BOGOLAN	4	https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Bogolan.jpg/320px-Bogolan.jpg	f	Bògòlanfini	DRAFT	yannick
+cmpnq355h0000etbjr5ovldjc	kente-ashanti	2026-05-27 07:08:27.222	2026-06-13 12:22:17.403	La notice du Met qualifie la pièce no 85576 de tissu de prestige; les usages ne sont pas généralisés à toutes les pièces.	pattern-kente	0	XIXe siècle (objet du Met no 85576)	Cette fiche s’appuie sur l’objet du Met no 85576, attribué à un artiste Asante-Akan et daté du XIXe siècle; elle ne présente pas un récit d’origine général comme un fait établi.	CC BY 4.0	Kente	{https://www.metmuseum.org/art/collection/search/85576}	Le Met documente un tissu de prestige masculin Asante-Akan du XIXe siècle, de Kumasi, réalisé en coton et soie. Cette notice concerne une pièce précise.	Les significations doivent être établies pour chaque motif, objet et contexte. Aucune signification traditionnelle n’est attribuée aux couleurs de l’aperçu AVS.	Le catalogue décrit un textile tissé en bandes étroites assemblées; la pièce no 85576 est en coton et soie.	KENTE	10	https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Kente-brand.png/320px-Kente-brand.png	t	Kente Asante-Akan	DRAFT	yannick
+cmpnq35a5000fetbjsfe2whp2	adinkra-akan	2026-05-27 07:08:27.389	2026-05-28 17:41:54.651	À vérifier selon la pièce, la période et le contexte documentés.	avs-pattern-adinkra-default	0	À documenter	À documenter à partir de sources vérifiées; aucun récit d’origine n’est présenté comme un fait établi.	proprietary	Adinkra	{}	Aperçu graphique AVS. Les informations historiques, les techniques et les significations restent à vérifier à partir de références institutionnelles.	Aucune signification n’est attribuée sans référence précise à un symbole et à son contexte.	À vérifier à partir d’une pièce textile et d’une référence documentées.	ADINKRA	27		f	Aperçu Adinkra AVS	DRAFT	yannick
 \.
 
 
@@ -594,9 +591,6 @@ COPY public.sessions (id, "sessionToken", "userId", expires) FROM stdin;
 --
 
 COPY public.symbols (id, name, "nameFr", "cssPreview", "imageUrl", meaning, usage, sacred, "patternId") FROM stdin;
-cmpnq355i0006etbja9pibzzf	Oyokoman	Motif de la maison royale	bg-yellow-500	/symbols/oyokoman.svg	Représente la maison royale Oyoko du clan Ashanti	Réservé aux chefs et à la famille royale lors des cérémonies officielles	t	cmpnq355h0000etbjr5ovldjc
-cmpnq357y000detbji2udymk9	Sankofa	Retour aux sources	bg-amber-800	/symbols/sankofa.svg	Il faut connaître son passé pour construire son avenir	Présent dans les vêtements de cérémonie et les rites de passage	f	cmpnq357y0008etbjt0xaym1v
-cmpnq35a6000ketbjqqxz9zvy	Gye Nyame	Sauf Dieu	bg-black	/symbols/gye-nyame.svg	La suprématie de Dieu sur toutes choses — le symbole Adinkra le plus populaire	Omniprésent dans la culture Akan, sur les vêtements, bijoux et décorations	t	cmpnq35a5000fetbjsfe2whp2
 \.
 
 

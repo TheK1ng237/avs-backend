@@ -215,7 +215,7 @@ router.delete('/symbols/:id', authenticate, requireCurator, controller.removeSym
  *               data:
  *                 - id: clx4f2k3d0000v9rg8h1m2n3p
  *                   slug: ndop-bamoum
- *                   nameFr: Ndop Royal Bamoum
+ *                   nameFr: Ndop des Grassfields
  *                   patternType: ndop
  *                   region: central-africa
  *                   country: CM
@@ -317,19 +317,19 @@ router.get('/:slug/stats', optionalAuthenticate, publicApiRateLimiter, controlle
  *                 minLength: 2
  *                 maxLength: 128
  *                 description: Nom français
- *                 example: Ndop Royal Bamoum
+ *                 example: Ndop des Grassfields
  *               nameLocal:
  *                 type: string
  *                 minLength: 2
  *                 maxLength: 128
  *                 description: Nom langue locale
- *                 example: Ndop (Ndoup)
+ *                 example: Ndop
  *               nameEn:
  *                 type: string
  *                 minLength: 2
  *                 maxLength: 128
  *                 description: Nom anglais
- *                 example: Bamoum Royal Ndop
+ *                 example: Ndop of the Grassfields
  *               patternType:
  *                 type: string
  *                 enum: ['kente', 'bogolan', 'adinkra', 'ndebele', 'ndop', 'wax', 'kuba', 'berber']
@@ -347,7 +347,7 @@ router.get('/:slug/stats', optionalAuthenticate, publicApiRateLimiter, controlle
  *                 type: string
  *                 maxLength: 128
  *                 description: Peuple/groupe ethnique
- *                 example: Peuple Bamoum (Bamum)
+ *                 example: Communautés des Grassfields (à préciser selon la pièce)
  *               flag:
  *                 type: string
  *                 maxLength: 8
@@ -361,12 +361,12 @@ router.get('/:slug/stats', optionalAuthenticate, publicApiRateLimiter, controlle
  *                 type: string
  *                 maxLength: 128
  *                 description: Royaume ou empire
- *                 example: Sultanat Bamoum
+ *                 example: À préciser selon la source historique
  *               era:
  *                 type: string
  *                 maxLength: 64
  *                 description: Période historique
- *                 example: XVIIe siècle — présent
+ *                 example: Tradition vivante; datation à établir selon la pièce
  *               license:
  *                 type: string
  *                 enum: ['cc0', 'cc-by', 'cc-by-sa']
@@ -378,31 +378,31 @@ router.get('/:slug/stats', optionalAuthenticate, publicApiRateLimiter, controlle
  *                 minLength: 10
  *                 maxLength: 500
  *                 description: Résumé pour listes et aperçus
- *                 example: Ndop royal traditionnel du peuple Bamoum
+ *                 example: Exemple de ndop documenté; préciser la pièce et le contexte.
  *               descFr:
  *                 type: string
  *                 minLength: 20
  *                 maxLength: 2000
  *                 description: Description française
- *                 example: Le Ndop est un tissu traditionnel...
+ *                 example: Le ndop est un textile documenté chez des communautés bamileke et bamum; préciser la pièce et la source.
  *               descEn:
  *                 type: string
  *                 minLength: 20
  *                 maxLength: 2000
  *                 description: Description anglaise
- *                 example: The Ndop is a traditional fabric...
+ *                 example: Ndop is documented among Bamileke and Bamum communities; specify the object and source.
  *               history:
  *                 type: string
  *                 minLength: 10
  *                 maxLength: 2000
  *                 description: Contexte historique
- *                 example: Originaire du XVIIe siècle sous le règne du Sultan Njoya...
+ *                 example: Une notice du Textile Museum of Canada rapporte des importations depuis Wukari et une production locale encouragée vers 1910.
  *               technique:
  *                 type: string
  *                 minLength: 10
  *                 maxLength: 1000
  *                 description: Technique de fabrication
- *                 example: Tissage sur métier traditionnel avec fils de coton teints naturellement
+ *                 example: Bandes de coton assemblées, réserves cousues au fil de raphia avant teinture à l’indigo.
  *               symbolMeaning:
  *                 type: string
  *                 minLength: 10
@@ -440,7 +440,7 @@ router.get('/:slug/stats', optionalAuthenticate, publicApiRateLimiter, controlle
  *               symbols:
  *                 type: string
  *                 description: Tableau JSON de symboles constituants avec name, nameFr, meaning, usage, sacred, cssPreview, imageUrl (optionnel)
- *                 example: '[{"name": "Sankofa", "nameFr": "Sankofa", "cssPreview": "#D4A017", "meaning": "Retour aux sources", "usage": "spirituel", "sacred": false, "imageUrl": "https://cdn.avs-standard.com/symbols/sankofa.png"}]'
+ *                 example: '[{"name": "Motif", "nameFr": "Motif", "cssPreview": "#D4A017", "meaning": "À documenter", "usage": "À vérifier", "sacred": false}]'
  *
  *               # File upload
  *               svgFile:
@@ -548,19 +548,19 @@ router.post(
  *                 minLength: 2
  *                 maxLength: 128
  *                 description: Nom français
- *                 example: Ndop Royal Bamoum
+ *                 example: Ndop des Grassfields
  *               nameLocal:
  *                 type: string
  *                 minLength: 2
  *                 maxLength: 128
  *                 description: Nom langue locale
- *                 example: Ndop (Ndoup)
+ *                 example: Ndop
  *               nameEn:
  *                 type: string
  *                 minLength: 2
  *                 maxLength: 128
  *                 description: Nom anglais
- *                 example: Bamoum Royal Ndop
+ *                 example: Ndop of the Grassfields
  *               patternType:
  *                 type: string
  *                 enum: ['kente', 'bogolan', 'adinkra', 'ndebele', 'ndop', 'wax', 'kuba', 'berber']
@@ -578,7 +578,7 @@ router.post(
  *                 type: string
  *                 maxLength: 128
  *                 description: Peuple/groupe ethnique
- *                 example: Peuple Bamoum (Bamum)
+ *                 example: Communautés des Grassfields (à préciser selon la pièce)
  *               flag:
  *                 type: string
  *                 maxLength: 8
@@ -592,12 +592,12 @@ router.post(
  *                 type: string
  *                 maxLength: 128
  *                 description: Royaume ou empire
- *                 example: Sultanat Bamoum
+ *                 example: À préciser selon la source historique
  *               era:
  *                 type: string
  *                 maxLength: 64
  *                 description: Période historique
- *                 example: XVIIe siècle — présent
+ *                 example: Tradition vivante; datation à établir selon la pièce
  *               license:
  *                 type: string
  *                 enum: ['cc0', 'cc-by', 'cc-by-sa']
@@ -609,31 +609,31 @@ router.post(
  *                 minLength: 10
  *                 maxLength: 500
  *                 description: Résumé pour listes et aperçus
- *                 example: Ndop royal traditionnel du peuple Bamoum
+ *                 example: Exemple de ndop documenté; préciser la pièce et le contexte.
  *               descFr:
  *                 type: string
  *                 minLength: 20
  *                 maxLength: 2000
  *                 description: Description française
- *                 example: Le Ndop est un tissu traditionnel...
+ *                 example: Le ndop est un textile documenté chez des communautés bamileke et bamum; préciser la pièce et la source.
  *               descEn:
  *                 type: string
  *                 minLength: 20
  *                 maxLength: 2000
  *                 description: Description anglaise
- *                 example: The Ndop is a traditional fabric...
+ *                 example: Ndop is documented among Bamileke and Bamum communities; specify the object and source.
  *               history:
  *                 type: string
  *                 minLength: 10
  *                 maxLength: 2000
  *                 description: Contexte historique
- *                 example: Originaire du XVIIe siècle sous le règne du Sultan Njoya...
+ *                 example: Une notice du Textile Museum of Canada rapporte des importations depuis Wukari et une production locale encouragée vers 1910.
  *               technique:
  *                 type: string
  *                 minLength: 10
  *                 maxLength: 1000
  *                 description: Technique de fabrication
- *                 example: Tissage sur métier traditionnel avec fils de coton teints naturellement
+ *                 example: Bandes de coton assemblées, réserves cousues au fil de raphia avant teinture à l’indigo.
  *               symbolMeaning:
  *                 type: string
  *                 minLength: 10
@@ -671,7 +671,7 @@ router.post(
  *               symbols:
  *                 type: string
  *                 description: Tableau JSON de symboles constituants avec name, nameFr, meaning, usage, sacred, cssPreview, imageUrl (optionnel)
- *                 example: '[{"name": "Sankofa", "nameFr": "Sankofa", "cssPreview": "#D4A017", "meaning": "Retour aux sources", "usage": "spirituel", "sacred": false, "imageUrl": "https://cdn.avs-standard.com/symbols/sankofa.png"}]'
+ *                 example: '[{"name": "Motif", "nameFr": "Motif", "cssPreview": "#D4A017", "meaning": "À documenter", "usage": "À vérifier", "sacred": false}]'
  *
  *               # File upload (optional)
  *               svgFile:
