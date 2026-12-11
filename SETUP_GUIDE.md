@@ -191,6 +191,9 @@ npm run db:studio
 
 ### Production
 ```bash
+# Déployer les migrations déjà créées et versionnées (ne pas utiliser db:push en production)
+npm run migrate:deploy
+
 # Build pour la production
 npm run build
 

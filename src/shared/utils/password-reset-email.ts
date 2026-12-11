@@ -1,3 +1,5 @@
+import { getEnvironment } from '@/config/env';
+
 type PasswordResetLocale = 'fr' | 'en';
 
 const EMAIL_SUBJECT: Record<PasswordResetLocale, string> = {
@@ -25,10 +27,11 @@ const EMAIL_COPY: Record<
 };
 
 export function isPasswordResetEmailConfigured(): boolean {
+  const env = getEnvironment();
   return Boolean(
-    (process.env.RESEND_API_KEY ?? process.env.SMTP_PASS) &&
-    process.env.EMAIL_FROM &&
-    process.env.FRONTEND_URL,
+    (env.RESEND_API_KEY ?? env.SMTP_PASS) &&
+    env.EMAIL_FROM &&
+    env.FRONTEND_URL,
   );
 }
 
@@ -37,9 +40,10 @@ export async function sendPasswordResetEmail(
   token: string,
   locale: PasswordResetLocale,
 ): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY ?? process.env.SMTP_PASS;
-  const from = process.env.EMAIL_FROM;
-  const frontendUrl = process.env.FRONTEND_URL;
+  const env = getEnvironment();
+  const apiKey = env.RESEND_API_KEY ?? env.SMTP_PASS;
+  const from = env.EMAIL_FROM;
+  const frontendUrl = env.FRONTEND_URL;
 
   if (!apiKey || !from || !frontendUrl) throw new Error('Password reset email is not configured.');
 

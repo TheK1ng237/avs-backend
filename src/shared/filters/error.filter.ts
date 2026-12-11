@@ -4,6 +4,9 @@ import { AppError } from '../errors/AppError';
 import { logger } from '../utils/logger';
 import { StatusCodes } from 'http-status-codes';
 import multer from 'multer';
+import { getEnvironment } from '@/config/env';
+
+const env = getEnvironment();
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const errorFilter: ErrorRequestHandler = (err: unknown, req: Request, res: Response, _next: NextFunction) => {
@@ -39,7 +42,7 @@ export const errorFilter: ErrorRequestHandler = (err: unknown, req: Request, res
       success: false,
       message: err.message,
       code:    err.code,
-      ...(process.env.NODE_ENV !== 'production' && { details: err.details }),
+      ...(env.NODE_ENV !== 'production' && { details: err.details }),
       requestId,
     });
   }
@@ -56,7 +59,7 @@ export const errorFilter: ErrorRequestHandler = (err: unknown, req: Request, res
   
   return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
     success: false,
-    message: process.env.NODE_ENV === 'production' ? 'Erreur serveur interne' : String(err),
+    message: env.NODE_ENV === 'production' ? 'Erreur serveur interne' : String(err),
     code: 'INTERNAL_ERROR',
     requestId,
   });

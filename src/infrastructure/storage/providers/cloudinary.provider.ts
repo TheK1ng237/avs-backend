@@ -1,11 +1,12 @@
 import cloudinary from 'cloudinary';
 import { IStorageProvider, UploadResult } from '../storage.interface';
-import 'dotenv/config'
+import { getEnvironment } from '@/config/env';
 
+const env = getEnvironment();
 cloudinary.v2.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME!,
-  api_key: process.env.CLOUDINARY_API_KEY!,
-  api_secret: process.env.CLOUDINARY_API_SECRET!,
+  cloud_name: env.CLOUDINARY_CLOUD_NAME,
+  api_key: env.CLOUDINARY_API_KEY,
+  api_secret: env.CLOUDINARY_API_SECRET,
 });
 
 export class CloudinaryProvider implements IStorageProvider {

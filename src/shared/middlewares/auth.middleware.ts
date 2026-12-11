@@ -1,6 +1,9 @@
 import type { RequestHandler, Request } from 'express';
 import jwt from 'jsonwebtoken';
+import { getEnvironment } from '@/config/env';
 import { UnauthorizedError, ForbiddenError } from '../errors/AppError';
+
+const env = getEnvironment();
 
 export interface JwtPayload {
   userId: string;
@@ -29,10 +32,7 @@ export const authenticate: RequestHandler = (req, _res, next) => {
       throw new UnauthorizedError('Token manquant');
     }
 
-    const secret = process.env.JWT_SECRET;
-    if (!secret) { throw new Error('JWT_SECRET non configuré'); }
-
-    const payload = jwt.verify(token, secret) as JwtPayload;
+    const payload = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
     if (payload.tokenType !== 'access') {
       throw new UnauthorizedError('Type de token invalide');
     }
@@ -59,12 +59,7 @@ export const optionalAuthenticate: RequestHandler = (req, _res, next) => {
   }
 
   try {
-    const secret = process.env.JWT_SECRET;
-    if (!secret) {
-      throw new Error('JWT_SECRET non configuré');
-    }
-
-    const payload = jwt.verify(token, secret) as JwtPayload;
+    const payload = jwt.verify(token, env.JWT_SECRET) as JwtPayload;
     if (payload.tokenType !== 'access') {
       throw new UnauthorizedError('Type de token invalide');
     }

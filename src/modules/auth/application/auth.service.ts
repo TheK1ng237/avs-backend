@@ -5,6 +5,7 @@ import { db } from '@/infra/database/database';
 import { PrismaUserRepository } from '@/modules/user/infrastructure/PrismaUserRepository';
 import { AppError, UnauthorizedError, ConflictError } from '@/shared/errors/AppError';
 import { logger } from '@/shared/utils/logger';
+import { getEnvironment } from '@/config/env';
 import {
   isPasswordResetEmailConfigured,
   sendPasswordResetEmail,
@@ -48,8 +49,9 @@ export interface AuthResponse {
 }
 
 export class AuthService {
-  private readonly jwtSecret = process.env.JWT_SECRET!;
-  private readonly jwtRefreshSecret = process.env.JWT_REFRESH_SECRET ?? this.jwtSecret;
+  private readonly env = getEnvironment();
+  private readonly jwtSecret = this.env.JWT_SECRET;
+  private readonly jwtRefreshSecret = this.env.JWT_REFRESH_SECRET ?? this.jwtSecret;
   private readonly accessExpiry = '24h';
   private readonly refreshExpiry = '7d';
 
