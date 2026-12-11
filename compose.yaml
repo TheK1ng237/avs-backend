@@ -20,6 +20,19 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    command: ["npm", "run", "migrate:deploy"]
+    restart: "no"
+    environment:
+      - DATABASE_URL=postgresql://${PROD_DB_USER}:${PROD_DB_PASSWORD}@api-db:5432/${PROD_DB_NAME}?schema=public
+    depends_on:
+      api-db:
+        condition: service_healthy
+
   api:
     build:
       context: .
@@ -33,8 +46,10 @@ services:
       - NODE_ENV=production
       - PORT=4000
       - DATABASE_URL=postgresql://${PROD_DB_USER}:${PROD_DB_PASSWORD}@api-db:5432/${PROD_DB_NAME}?schema=public
-      - SUPABASE_URL=${SUPABASE_URL:-}
-      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:-}
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET is required}
+      - STORAGE_PROVIDER=supabase
+      - SUPABASE_URL=${SUPABASE_URL:?SUPABASE_URL is required}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY:?SUPABASE_SERVICE_ROLE_KEY is required}
       - STORAGE_BUCKET=${STORAGE_BUCKET:-patterns}
     deploy:
       resources:
@@ -49,6 +64,8 @@ services:
     depends_on:
       api-db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   buni-db-prod-data:
