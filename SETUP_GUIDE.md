@@ -207,6 +207,15 @@ uniquement si les migrations réussissent. Sur un hébergeur géré, configure
 `npm run migrate:deploy` comme commande de pré-déploiement, puis `npm start` comme
 commande de démarrage.
 
+En production, configure également `ALLOWED_ORIGINS` avec l'origine exacte du frontend
+(par exemple `https://buni.ideploy.site`, sans chemin ni slash final). Pour le stockage
+S3, `compose.yaml` attend `STORAGE_PROVIDER=s3`, `AWS_REGION`, `AWS_BUCKET`,
+`AWS_ACCESS_KEY_ID` et `AWS_SECRET_ACCESS_KEY`. Le démarrage requiert aussi
+`SUPER_ADMIN_EMAIL` et un `SUPER_ADMIN_PASSWORD` d'au moins 12 caractères. Au premier
+démarrage, l'API crée ce compte uniquement si aucun super-admin n'existe; elle ne
+réinitialise pas le mot de passe d'un compte existant. Le code renvoie des URL S3 publiques :
+le bucket doit donc autoriser la lecture publique des objets, ou être servi par un CDN.
+
 Les migrations doivent être créées et versionnées dans `prisma/migrations` avant le
 déploiement. Si la base de production contient déjà des tables créées avec `db:push`,
 ne génère pas une migration initiale puis ne l'applique pas telle quelle : il faut

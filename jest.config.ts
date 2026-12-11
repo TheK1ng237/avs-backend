@@ -2,6 +2,7 @@ import type { Config } from 'jest';
 const config: Config = {
   preset: 'ts-jest',
   testEnvironment: 'node',
+  setupFiles: ['<rootDir>/tests/setup-env.js'],
   roots: ['<rootDir>/tests', '<rootDir>/src'],
   testMatch: ['**/*.spec.ts', '**/*.test.ts'],
   collectCoverageFrom: ['src/**/*.ts', '!src/**/*.d.ts'],

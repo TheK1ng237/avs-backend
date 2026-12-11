@@ -28,6 +28,12 @@ const environmentSchema = z
       }, 'must be a valid PostgreSQL URL'),
     JWT_SECRET: z.string().trim().min(1, 'is required'),
     JWT_REFRESH_SECRET: optionalString,
+    SUPER_ADMIN_EMAIL: z.string().trim().email(),
+    SUPER_ADMIN_PASSWORD: z
+      .string()
+      .min(12, 'must contain at least 12 characters')
+      .refine((value) => value.trim().length >= 12, 'must contain at least 12 non-space characters'),
+    SUPER_ADMIN_NAME: z.string().trim().min(1).default('Super Admin AVS'),
     JWT_EXPIRES_IN: optionalString,
     JWT_REFRESH_EXPIRES_IN: optionalString,
     FRONTEND_URL: optionalUrl,
@@ -173,7 +179,9 @@ export type Environment = z.infer<typeof environmentSchema>;
 let cachedEnvironment: Environment | undefined;
 
 export function parseEnvironment(source: NodeJS.ProcessEnv = process.env): Environment {
-  const missingRequired = (['DATABASE_URL', 'JWT_SECRET'] as const).filter(
+  const missingRequired = (
+    ['DATABASE_URL', 'JWT_SECRET', 'SUPER_ADMIN_EMAIL', 'SUPER_ADMIN_PASSWORD'] as const
+  ).filter(
     (key) => typeof source[key] !== 'string' || !source[key]?.trim(),
   );
   if (missingRequired.length > 0) {

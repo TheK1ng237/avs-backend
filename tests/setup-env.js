@@ -1,0 +1,10 @@
+process.env.NODE_ENV = 'test';
+process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/avs_test';
+process.env.JWT_SECRET = 'test-jwt-secret';
+process.env.SUPER_ADMIN_EMAIL = 'admin@example.test';
+process.env.SUPER_ADMIN_PASSWORD = 'test-super-admin-password';
+process.env.STORAGE_PROVIDER = 's3';
+process.env.AWS_REGION = 'eu-west-1';
+process.env.AWS_BUCKET = 'test-assets';
+process.env.AWS_ACCESS_KEY_ID = 'test-access-key';
+process.env.AWS_SECRET_ACCESS_KEY = 'test-secret-key';

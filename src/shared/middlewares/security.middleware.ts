@@ -7,7 +7,7 @@ import { getEnvironment } from '@/config/env';
 const env = getEnvironment();
 
 // ── Helmet — Headers HTTP de sécurité ─────────────────────────────────────────
-export const helmetMiddleware = helmet({
+export const helmetMiddleware: RequestHandler = helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
@@ -31,14 +31,11 @@ export const helmetMiddleware = helmet({
 // ── CORS — Origines autorisées ────────────────────────────────────────────────
 const ALLOWED = env.ALLOWED_ORIGINS;
 
-export const corsMiddleware = cors({
+export const corsMiddleware: RequestHandler = cors({
   origin: (origin, callback) => {
-    // En développement, autoriser les requêtes sans origine (Postman, curl, etc.)
+    // Requests without Origin are not subject to browser CORS checks.
     if (!origin) {
-      if (env.NODE_ENV !== 'production') {
-        return callback(null, true);
-      }
-      return callback(new Error('CORS: Origine requise en production'));
+      return callback(null, true);
     }
     // Vérifier si l'origine est dans la liste blanche
     if (ALLOWED.includes(origin)) {
@@ -54,7 +51,7 @@ export const corsMiddleware = cors({
 });
 
 // ── Rate Limiter — Général ────────────────────────────────────────────────────
-export const globalRateLimiter = rateLimit({
+export const globalRateLimiter: RequestHandler = rateLimit({
   windowMs:          15 * 60 * 1000,  // 15 minutes
   max:               200,
   standardHeaders:   true,
@@ -64,7 +61,7 @@ export const globalRateLimiter = rateLimit({
 });
 
 // ── Rate Limiter — Auth (plus strict) ────────────────────────────────────────
-export const authRateLimiter = rateLimit({
+export const authRateLimiter: RequestHandler = rateLimit({
   windowMs: 15 * 60 * 1000,
   max:      10,
   message:  { success: false, message: 'Trop de tentatives de connexion. Attendez 15 minutes.' },
@@ -72,7 +69,7 @@ export const authRateLimiter = rateLimit({
 });
 
 // ── Rate Limiter — API publique ───────────────────────────────────────────────
-export const publicApiRateLimiter = rateLimit({
+export const publicApiRateLimiter: RequestHandler = rateLimit({
   windowMs: 60 * 1000,  // 1 minute
   max:      60,
   message:  { success: false, message: 'Limite API atteinte.' },

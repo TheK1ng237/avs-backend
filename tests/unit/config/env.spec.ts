@@ -3,6 +3,8 @@ import { parseEnvironment } from '../../../src/config/env';
 const requiredEnvironment = {
   DATABASE_URL: 'postgresql://user:password@localhost:5432/avs',
   JWT_SECRET: 'test-secret',
+  SUPER_ADMIN_EMAIL: 'admin@example.test',
+  SUPER_ADMIN_PASSWORD: 'test-password-123',
 };
 
 describe('parseEnvironment', () => {
