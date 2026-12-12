@@ -949,6 +949,16 @@ ALTER TABLE ONLY public.symbols
 
 REVOKE USAGE ON SCHEMA public FROM PUBLIC;
 
+UPDATE public.patterns
+SET "imgUrl" = ''
+WHERE "slug" = 'kente-ashanti'
+  AND "imgUrl" = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Kente-brand.png/320px-Kente-brand.png';
+
+UPDATE public.patterns
+SET "imgUrl" = ''
+WHERE "slug" = 'bogolan-mali'
+  AND "imgUrl" = 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Bogolan.jpg/320px-Bogolan.jpg';
+
 
 --
 -- PostgreSQL database dump complete

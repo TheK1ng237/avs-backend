@@ -38,6 +38,16 @@ SET
 WHERE "slug" = 'ndop-bamoum';
 
 UPDATE "patterns"
+SET "imgUrl" = ''
+WHERE "slug" = 'kente-ashanti'
+  AND "imgUrl" = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Kente-brand.png/320px-Kente-brand.png';
+
+UPDATE "patterns"
+SET "imgUrl" = ''
+WHERE "slug" = 'bogolan-mali'
+  AND "imgUrl" = 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Bogolan.jpg/320px-Bogolan.jpg';
+
+UPDATE "patterns"
 SET
   "name" = 'Aperçu Adinkra AVS',
   "nameLocal" = 'Adinkra',
