@@ -17,6 +17,7 @@ export class PatternListResponseMapper {
         artisanQuote: true;
       };
     }>,
+    includeUnpublishedSymbols = false,
   ): PatternDoc {
     return {
       id: pattern.id,
@@ -49,7 +50,9 @@ export class PatternListResponseMapper {
         usage:pattern.symbolism?.usage ?? ""
       },
       ceremonial: pattern.ceremonial,
-      symbols: (pattern.symbols.filter((symbol) => symbol.status === 'PUBLISHED') as unknown as PatternSymbol[]) ?? [],
+      symbols: (includeUnpublishedSymbols
+        ? pattern.symbols
+        : pattern.symbols.filter((symbol) => symbol.status === 'PUBLISHED')) as unknown as PatternSymbol[],
       artisanQuote: pattern.artisanQuote
         ? {
             text: pattern.artisanQuote.text,

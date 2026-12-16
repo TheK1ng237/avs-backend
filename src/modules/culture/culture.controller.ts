@@ -235,6 +235,27 @@ export class CultureController {
 
   private storage = createStorageService();
 
+  private async toAccessiblePatternDoc(
+    pattern: Parameters<typeof PatternListResponseMapper.toPatternDoc>[0],
+    includeUnpublishedSymbols = false,
+  ) {
+    const doc = PatternListResponseMapper.toPatternDoc(pattern, includeUnpublishedSymbols);
+    const [imgUrl, svgUrl, symbols] = await Promise.all([
+      this.storage.getAccessibleUrl(doc.imgUrl),
+      doc.svgUrl ? this.storage.getAccessibleUrl(doc.svgUrl) : Promise.resolve(doc.svgUrl),
+      Promise.all(
+        doc.symbols.map(async (symbol) => ({
+          ...symbol,
+          imageUrl: symbol.imageUrl
+            ? await this.storage.getAccessibleUrl(symbol.imageUrl)
+            : symbol.imageUrl,
+        })),
+      ),
+    ]);
+
+    return { ...doc, imgUrl, svgUrl, symbols };
+  }
+
   listSymbols = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const symbols = await this.service.listPublishedSymbols();
@@ -489,7 +510,17 @@ export class CultureController {
         db.pattern.count({ where }),
       ]);
 
-      const data = PatternListResponseMapper.toPatternDocArray(patterns);
+      const elevatedRole = ['admin', 'super_admin'].includes(
+        String(userRole ?? '').toLowerCase(),
+      );
+      const data = await Promise.all(
+        patterns.map((pattern) =>
+          this.toAccessiblePatternDoc(
+            pattern,
+            pattern.createdById === userId || elevatedRole,
+          ),
+        ),
+      );
       const totalPages = Math.ceil(totalItems / perPageNum);
       res.json(ok({ data, meta: { page: pageNum, perPage: perPageNum, totalItems, totalPages } }));
     } catch (err) {
@@ -513,15 +544,15 @@ export class CultureController {
         return;
       }
 
-      if (pattern.status !== 'PUBLISHED') {
-        const requesterId = req.user?.userId;
-        const requesterRole = String(req.user?.role ?? '').toLowerCase();
-        const canInspectUnpublished =
-          requesterId === pattern.createdById ||
-          requesterRole === 'admin' ||
-          requesterRole === 'super_admin';
+      const requesterId = req.user?.userId;
+      const requesterRole = String(req.user?.role ?? '').toLowerCase();
+      const canViewUnpublishedSymbols =
+        requesterId === pattern.createdById ||
+        requesterRole === 'admin' ||
+        requesterRole === 'super_admin';
 
-        if (!canInspectUnpublished) {
+      if (pattern.status !== 'PUBLISHED') {
+        if (!canViewUnpublishedSymbols) {
           res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Pattern not found' });
           return;
         }
@@ -537,7 +568,7 @@ export class CultureController {
             symbolism: true,
           },
         });
-        res.json(ok(PatternListResponseMapper.toPatternDoc(updatedPattern)));
+        res.json(ok(await this.toAccessiblePatternDoc(updatedPattern, true)));
         return;
       }
 
@@ -547,7 +578,10 @@ export class CultureController {
         include: { origin: true, colors: true, symbols: true, artisanQuote: true, symbolism: true },
       });
 
-      const response = PatternListResponseMapper.toPatternDoc(updatedPattern);
+      const response = await this.toAccessiblePatternDoc(
+        updatedPattern,
+        canViewUnpublishedSymbols,
+      );
       res.json(ok(response));
     } catch (err) {
       next(err);
@@ -570,7 +604,7 @@ export class CultureController {
         return;
       }
 
-      res.json(ok(PatternListResponseMapper.toPatternDoc(pattern)));
+      res.json(ok(await this.toAccessiblePatternDoc(pattern)));
     } catch (err) {
       next(err);
     }
@@ -1258,7 +1292,9 @@ export class CultureController {
         include: { origin: true, colors: true, symbols: true, artisanQuote: true, symbolism: true },
       });
 
-      const data = PatternListResponseMapper.toPatternDocArray(patterns);
+      const data = await Promise.all(
+        patterns.map((pattern) => this.toAccessiblePatternDoc(pattern)),
+      );
       res.json(ok(data, 'Recent patterns retrieved'));
     } catch (err) {
       next(err);

@@ -1,8 +1,32 @@
 import { IStorageProvider, UploadResult } from './storage.interface';
 import { logger } from '@/shared/utils/logger';
+import { extractStorageKeyFromUrl } from './storageUrl';
 
 export class StorageService {
   constructor(private providers: IStorageProvider[]) {}
+
+  async getAccessibleUrl(url: string): Promise<string> {
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(url);
+    } catch {
+      return url;
+    }
+
+    if (!parsedUrl.hostname.includes('.s3.')) return url;
+
+    const key = extractStorageKeyFromUrl(url);
+    if (!key) {
+      throw new Error('Unable to extract the S3 object key from its URL.');
+    }
+
+    const signer = this.providers.find((provider) => provider.getSignedReadUrl);
+    if (!signer?.getSignedReadUrl) {
+      throw new Error('No configured storage provider can sign S3 read URLs.');
+    }
+
+    return signer.getSignedReadUrl(key);
+  }
 
   async upload(file: Express.Multer.File, folder?: string): Promise<UploadResult> {
     logger.info(`[StorageService] Upload started - File: ${file.originalname}, Folder: ${folder || 'root'}, Size: ${file.size} bytes`);
