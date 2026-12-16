@@ -14,6 +14,7 @@ jest.mock('@/infra/storage/storage.factory', () => ({
   createStorageService: () => ({
     upload: jest.fn(),
     download: jest.fn(),
+    getAccessibleUrl: jest.fn(async (url: string) => `signed:${url}`),
   }),
 }));
 
@@ -39,6 +40,7 @@ const mockRepository: jest.Mocked<ICultureRepository> = {
   findSymbolById: jest.fn(),
   createSymbol: jest.fn(),
   updateSymbol: jest.fn(),
+  updateSymbolStatus: jest.fn(),
   deleteSymbol: jest.fn(),
 };
 
@@ -109,5 +111,41 @@ describe('CultureController.trackView', () => {
 
     expect(patternDb.update).not.toHaveBeenCalled();
     expect(response.status).toHaveBeenCalledWith(404);
+  });
+});
+
+describe('CultureController.listManagedSymbols', () => {
+  it('returns accessible URLs for managed symbol images', async () => {
+    const imageUrl = 'https://avs-assets.s3.eu-north-1.amazonaws.com/symbol.png';
+    mockRepository.findSymbols.mockResolvedValue([
+      {
+        id: 'symbol-id',
+        name: 'Symbol',
+        nameFr: 'Symbole',
+        cssPreview: '#C0573E',
+        imageUrl,
+        imageKey: 'symbol.png',
+        meaning: 'Meaning',
+        usage: 'Usage',
+        sacred: false,
+        status: 'DRAFT',
+        createdById: 'creator-id',
+        patternId: null,
+        pattern: null,
+      },
+    ]);
+
+    const response = { json: jest.fn() };
+    await controller.listManagedSymbols(
+      { user: { userId: 'admin-id', role: 'admin' } } as never,
+      response as never,
+      jest.fn(),
+    );
+
+    expect(response.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: [expect.objectContaining({ imageUrl: `signed:${imageUrl}` })],
+      }),
+    );
   });
 });

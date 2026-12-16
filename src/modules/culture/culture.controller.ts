@@ -5,7 +5,7 @@ import path from 'path';
 import fs from 'fs/promises';
 import { v4 as uuidv4 } from 'uuid';
 import { CultureService, UpdatePatternDto } from '@/modules/culture/application/culture.service';
-import type { PatternType } from '@/modules/culture/domain/CulturePattern';
+import type { PatternType, Symbol as CultureSymbol } from '@/modules/culture/domain/CulturePattern';
 import { ok } from '@/shared/types/api.types';
 import { StatusCodes } from 'http-status-codes';
 import { logger } from '@/shared/utils/logger';
@@ -256,10 +256,24 @@ export class CultureController {
     return { ...doc, imgUrl, svgUrl, symbols };
   }
 
+  private async toAccessibleSymbol<T extends CultureSymbol>(symbol: T): Promise<T> {
+    return {
+      ...symbol,
+      imageUrl: symbol.imageUrl
+        ? await this.storage.getAccessibleUrl(symbol.imageUrl)
+        : symbol.imageUrl,
+    };
+  }
+
   listSymbols = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const symbols = await this.service.listPublishedSymbols();
-      res.json(ok(symbols, 'Symboles publiés récupérés avec succès'));
+      res.json(
+        ok(
+          await Promise.all(symbols.map((symbol) => this.toAccessibleSymbol(symbol))),
+          'Symboles publiés récupérés avec succès',
+        ),
+      );
     } catch (err) {
       next(err);
     }
@@ -268,7 +282,12 @@ export class CultureController {
   listManagedSymbols = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const symbols = await this.service.listSymbols(req.user?.userId, req.user?.role);
-      res.json(ok(symbols, 'Symboles récupérés avec succès'));
+      res.json(
+        ok(
+          await Promise.all(symbols.map((symbol) => this.toAccessibleSymbol(symbol))),
+          'Symboles récupérés avec succès',
+        ),
+      );
     } catch (err) {
       next(err);
     }
@@ -310,7 +329,9 @@ export class CultureController {
         targetName: symbol.name,
         details: { patternId: symbol.patternId },
       });
-      res.status(StatusCodes.CREATED).json(ok(symbol, 'Symbole créé avec succès'));
+      res
+        .status(StatusCodes.CREATED)
+        .json(ok(await this.toAccessibleSymbol(symbol), 'Symbole créé avec succès'));
     } catch (err) {
       if (err instanceof z.ZodError) {
         res.status(StatusCodes.UNPROCESSABLE_ENTITY).json({
@@ -371,7 +392,7 @@ export class CultureController {
         targetType: 'SYMBOL',
         targetName: symbol.name,
       });
-      res.json(ok(symbol, 'Symbole mis à jour avec succès'));
+      res.json(ok(await this.toAccessibleSymbol(symbol), 'Symbole mis à jour avec succès'));
     } catch (err) {
       if (err instanceof z.ZodError) {
         res.status(StatusCodes.UNPROCESSABLE_ENTITY).json({
@@ -432,7 +453,9 @@ export class CultureController {
         targetName: symbol.name,
         details: { status },
       });
-      res.json(ok(symbol, 'Statut du symbole mis à jour avec succès'));
+      res.json(
+        ok(await this.toAccessibleSymbol(symbol), 'Statut du symbole mis à jour avec succès'),
+      );
     } catch (err) {
       if (err instanceof z.ZodError) {
         res.status(StatusCodes.UNPROCESSABLE_ENTITY).json({
