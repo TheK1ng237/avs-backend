@@ -5,7 +5,7 @@ import path from 'path';
 import fs from 'fs/promises';
 import { v4 as uuidv4 } from 'uuid';
 import { CultureService, UpdatePatternDto } from '@/modules/culture/application/culture.service';
-import type { PatternType } from '@/modules/culture/domain/CulturePattern';
+import type { PatternType, Symbol as CultureSymbol } from '@/modules/culture/domain/CulturePattern';
 import { ok } from '@/shared/types/api.types';
 import { StatusCodes } from 'http-status-codes';
 import { logger } from '@/shared/utils/logger';
@@ -235,10 +235,45 @@ export class CultureController {
 
   private storage = createStorageService();
 
+  private async toAccessiblePatternDoc(
+    pattern: Parameters<typeof PatternListResponseMapper.toPatternDoc>[0],
+    includeUnpublishedSymbols = false,
+  ) {
+    const doc = PatternListResponseMapper.toPatternDoc(pattern, includeUnpublishedSymbols);
+    const [imgUrl, svgUrl, symbols] = await Promise.all([
+      this.storage.getAccessibleUrl(doc.imgUrl),
+      doc.svgUrl ? this.storage.getAccessibleUrl(doc.svgUrl) : Promise.resolve(doc.svgUrl),
+      Promise.all(
+        doc.symbols.map(async (symbol) => ({
+          ...symbol,
+          imageUrl: symbol.imageUrl
+            ? await this.storage.getAccessibleUrl(symbol.imageUrl)
+            : symbol.imageUrl,
+        })),
+      ),
+    ]);
+
+    return { ...doc, imgUrl, svgUrl, symbols };
+  }
+
+  private async toAccessibleSymbol<T extends CultureSymbol>(symbol: T): Promise<T> {
+    return {
+      ...symbol,
+      imageUrl: symbol.imageUrl
+        ? await this.storage.getAccessibleUrl(symbol.imageUrl)
+        : symbol.imageUrl,
+    };
+  }
+
   listSymbols = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const symbols = await this.service.listPublishedSymbols();
-      res.json(ok(symbols, 'Symboles publiés récupérés avec succès'));
+      res.json(
+        ok(
+          await Promise.all(symbols.map((symbol) => this.toAccessibleSymbol(symbol))),
+          'Symboles publiés récupérés avec succès',
+        ),
+      );
     } catch (err) {
       next(err);
     }
@@ -247,7 +282,12 @@ export class CultureController {
   listManagedSymbols = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const symbols = await this.service.listSymbols(req.user?.userId, req.user?.role);
-      res.json(ok(symbols, 'Symboles récupérés avec succès'));
+      res.json(
+        ok(
+          await Promise.all(symbols.map((symbol) => this.toAccessibleSymbol(symbol))),
+          'Symboles récupérés avec succès',
+        ),
+      );
     } catch (err) {
       next(err);
     }
@@ -289,7 +329,9 @@ export class CultureController {
         targetName: symbol.name,
         details: { patternId: symbol.patternId },
       });
-      res.status(StatusCodes.CREATED).json(ok(symbol, 'Symbole créé avec succès'));
+      res
+        .status(StatusCodes.CREATED)
+        .json(ok(await this.toAccessibleSymbol(symbol), 'Symbole créé avec succès'));
     } catch (err) {
       if (err instanceof z.ZodError) {
         res.status(StatusCodes.UNPROCESSABLE_ENTITY).json({
@@ -350,7 +392,7 @@ export class CultureController {
         targetType: 'SYMBOL',
         targetName: symbol.name,
       });
-      res.json(ok(symbol, 'Symbole mis à jour avec succès'));
+      res.json(ok(await this.toAccessibleSymbol(symbol), 'Symbole mis à jour avec succès'));
     } catch (err) {
       if (err instanceof z.ZodError) {
         res.status(StatusCodes.UNPROCESSABLE_ENTITY).json({
@@ -411,7 +453,9 @@ export class CultureController {
         targetName: symbol.name,
         details: { status },
       });
-      res.json(ok(symbol, 'Statut du symbole mis à jour avec succès'));
+      res.json(
+        ok(await this.toAccessibleSymbol(symbol), 'Statut du symbole mis à jour avec succès'),
+      );
     } catch (err) {
       if (err instanceof z.ZodError) {
         res.status(StatusCodes.UNPROCESSABLE_ENTITY).json({
@@ -489,7 +533,17 @@ export class CultureController {
         db.pattern.count({ where }),
       ]);
 
-      const data = PatternListResponseMapper.toPatternDocArray(patterns);
+      const elevatedRole = ['admin', 'super_admin'].includes(
+        String(userRole ?? '').toLowerCase(),
+      );
+      const data = await Promise.all(
+        patterns.map((pattern) =>
+          this.toAccessiblePatternDoc(
+            pattern,
+            pattern.createdById === userId || elevatedRole,
+          ),
+        ),
+      );
       const totalPages = Math.ceil(totalItems / perPageNum);
       res.json(ok({ data, meta: { page: pageNum, perPage: perPageNum, totalItems, totalPages } }));
     } catch (err) {
@@ -513,15 +567,15 @@ export class CultureController {
         return;
       }
 
-      if (pattern.status !== 'PUBLISHED') {
-        const requesterId = req.user?.userId;
-        const requesterRole = String(req.user?.role ?? '').toLowerCase();
-        const canInspectUnpublished =
-          requesterId === pattern.createdById ||
-          requesterRole === 'admin' ||
-          requesterRole === 'super_admin';
+      const requesterId = req.user?.userId;
+      const requesterRole = String(req.user?.role ?? '').toLowerCase();
+      const canViewUnpublishedSymbols =
+        requesterId === pattern.createdById ||
+        requesterRole === 'admin' ||
+        requesterRole === 'super_admin';
 
-        if (!canInspectUnpublished) {
+      if (pattern.status !== 'PUBLISHED') {
+        if (!canViewUnpublishedSymbols) {
           res.status(StatusCodes.NOT_FOUND).json({ success: false, message: 'Pattern not found' });
           return;
         }
@@ -537,7 +591,7 @@ export class CultureController {
             symbolism: true,
           },
         });
-        res.json(ok(PatternListResponseMapper.toPatternDoc(updatedPattern)));
+        res.json(ok(await this.toAccessiblePatternDoc(updatedPattern, true)));
         return;
       }
 
@@ -547,7 +601,10 @@ export class CultureController {
         include: { origin: true, colors: true, symbols: true, artisanQuote: true, symbolism: true },
       });
 
-      const response = PatternListResponseMapper.toPatternDoc(updatedPattern);
+      const response = await this.toAccessiblePatternDoc(
+        updatedPattern,
+        canViewUnpublishedSymbols,
+      );
       res.json(ok(response));
     } catch (err) {
       next(err);
@@ -570,7 +627,7 @@ export class CultureController {
         return;
       }
 
-      res.json(ok(PatternListResponseMapper.toPatternDoc(pattern)));
+      res.json(ok(await this.toAccessiblePatternDoc(pattern)));
     } catch (err) {
       next(err);
     }
@@ -1258,7 +1315,9 @@ export class CultureController {
         include: { origin: true, colors: true, symbols: true, artisanQuote: true, symbolism: true },
       });
 
-      const data = PatternListResponseMapper.toPatternDocArray(patterns);
+      const data = await Promise.all(
+        patterns.map((pattern) => this.toAccessiblePatternDoc(pattern)),
+      );
       res.json(ok(data, 'Recent patterns retrieved'));
     } catch (err) {
       next(err);

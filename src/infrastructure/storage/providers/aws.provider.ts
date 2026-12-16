@@ -1,4 +1,5 @@
-import { S3 } from '@aws-sdk/client-s3';
+import { GetObjectCommand, S3 } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { IStorageProvider } from '../storage.interface';
 import { v4 as uuid } from 'uuid';
 import { getEnvironment } from '@/config/env';
@@ -69,5 +70,13 @@ export class AwsProvider implements IStorageProvider {
     }
 
     return Buffer.concat(chunks);
+  }
+
+  async getSignedReadUrl(key: string): Promise<string> {
+    return getSignedUrl(
+      this.s3,
+      new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+      { expiresIn: 3600 },
+    );
   }
 }
